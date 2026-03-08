@@ -1,0 +1,79 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage[hmargin=1in,tmargin=0.25in]{geometry}
+\usepackage{forest}
+\usepackage{luacode}
+
+\begin{luacode*}
+    function generate_huffman_tree(str, step)
+        local safe_str = string.gsub(str, "'", "'\\''")
+        local cmd = "./huffman_encoding '" .. safe_str .. "'"
+        
+        if step and step ~= "" then
+            cmd = cmd .. " " .. step
+        end
+        
+        local handle = io.popen(cmd)
+        local result = handle:read("*a")
+        handle:close()
+        
+        if result and result ~= "" then
+            tex.print("\\begin{forest}")
+            tex.print("  for tree={")
+            tex.print("    circle, minimum size=2em, inner sep=1pt,")
+            tex.print("    font=\\small,")
+            tex.print("    s sep=5mm,")
+            tex.print("    l sep=5mm,")
+            tex.print("    edge=black,")
+            tex.print("    if n=1{edge label={node[midway, left, font=\\scriptsize\\ttfamily, text=red!70!black]{0}}}{if n=2{edge label={node[midway, right, font=\\scriptsize\\ttfamily, text=red!70!black]{1}}}{}}")
+            tex.print("  },")
+            tex.print("  where n children=0{")
+            tex.print("    fill=red!10, draw=red!80!black,")
+            tex.print("    shape=rectangle, rounded corners")
+            tex.print("  }{")
+            tex.print("    fill=none, draw=black")
+            tex.print("  }")
+            
+            tex.print(result)
+            tex.print("\\end{forest}")
+        else
+            tex.print("Error: Could not generate tree.")
+        end
+    end
+\end{luacode*}
+
+% full tree command
+\newcommand{\huffmantree}[1]{%
+    \luadirect{generate_huffman_tree(\luastring{#1}, nil)}%
+}
+
+% specific step in the build process command
+\newcommand{\huffmanstep}[2]{%
+    \luadirect{generate_huffman_tree(\luastring{#1}, \luastring{#2})}%
+}
+
+\begin{document}
+
+\title{Dynamic Huffman Tree Generator}
+\author{OCaml \& LuaLaTeX}
+\date{}
+\maketitle
+
+\section*{Overview}
+This document demonstrates the dynamic generation of Huffman trees. The underlying algorithm is written in OCaml, which calculates the character frequencies and builds the tree structure. The LuaLaTeX document then executes the compiled OCaml binary on-the-fly to render the output using the \texttt{forest} package. Trees can be further customized to your liking in the LaTeX preamble.
+
+\section*{Full Tree Example}
+Here is the complete Huffman tree for the string \texttt{hello world}:
+
+\begin{center}
+    \huffmantree{hello world}
+\end{center}
+
+\section*{Step-by-Step Generation}
+You can also view the all subtrees (exluding individual leaf nodes) as it is being built. Here is step 8 for the string \texttt{frequent flyer frequently flies}:
+
+\begin{center}
+    \huffmanstep{frequent flyer frequently flies}{8}
+\end{center}
+
+\end{document}

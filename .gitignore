@@ -1,0 +1,13 @@
+# OCaml build artifacts
+*.cmi
+*.cmo
+*.cmx
+*.o
+huffman_encoding
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
